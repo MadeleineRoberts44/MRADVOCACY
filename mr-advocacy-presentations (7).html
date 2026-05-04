@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MR Advocacy — Property Presentation Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --cream: #F7F4EF;
+    --dark: #1A1A18;
+    --mid: #4A4A46;
+    --light: #9A9A94;
+    --border: #E0DDD6;
+    --accent: #C4A882;
+    --white: #FFFFFF;
+    --danger: #C0392B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--cream); color: var(--dark); font-family: 'DM Sans', sans-serif; font-weight: 300; min-height: 100vh; }
+
+  header { background: var(--dark); padding: 0 2.5rem; height: 64px; display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 300; color: var(--white); letter-spacing: 0.12em; text-transform: uppercase; }
+  .logo span { color: var(--accent); }
+  .header-sub { font-size: 0.7rem; color: var(--light); letter-spacing: 0.15em; text-transform: uppercase; }
+
+  .progress-wrap { background: var(--dark); padding: 0 2.5rem 1.5rem; }
+  .progress-steps { display: flex; border-top: 1px solid #333; padding-top: 1rem; }
+  .ps { flex: 1; display: flex; flex-direction: column; gap: 6px; cursor: pointer; padding-right: 1rem; }
+  .ps-bar { height: 2px; background: #333; transition: background 0.3s; }
+  .ps.done .ps-bar, .ps.active .ps-bar { background: var(--accent); }
+  .ps-label { font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; color: #555; transition: color 0.3s; }
+  .ps.done .ps-label, .ps.active .ps-label { color: var(--accent); }
+
+  main { max-width: 740px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+  .step { display: none; animation: fadeIn 0.3s ease; }
+  .step.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .step-eyebrow { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.5rem; }
+  .step-title { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 300; color: var(--dark); line-height: 1.15; margin-bottom: 0.5rem; }
+  .step-desc { font-size: 0.85rem; color: var(--mid); line-height: 1.6; margin-bottom: 2.5rem; max-width: 520px; }
+
+  .section-label { font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--light); border-top: 1px solid var(--border); padding-top: 1.25rem; margin: 1.75rem 0 1.25rem; }
+  .fg { margin-bottom: 1.25rem; }
+  .fg label { display: block; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mid); margin-bottom: 0.4rem; font-weight: 400; }
+  .hint { font-size: 0.72rem; color: var(--light); margin-top: 0.3rem; line-height: 1.4; }
+  .fr2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .fr3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+  input[type=text], input[type=number], input[type=email], input[type=url], select, textarea {
+    width: 100%; background: var(--white); border: 1px solid var(--border); border-radius: 2px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.875rem; font-weight: 300; color: var(--dark);
+    padding: 0 0.875rem; height: 42px; transition: border-color 0.2s; appearance: none;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  textarea { height: auto; min-height: 90px; padding: 0.75rem 0.875rem; resize: vertical; line-height: 1.55; }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239A9A94' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 0.875rem center; padding-right: 2.5rem; cursor: pointer;
+  }
+
+  /* PHOTO UPLOAD */
+  .upload-zone {
+    border: 2px dashed var(--border); border-radius: 4px; padding: 2.5rem; text-align: center;
+    cursor: pointer; transition: border-color 0.2s, background 0.2s; background: var(--white);
+  }
+  .upload-zone:hover { border-color: var(--accent); background: #faf8f5; }
+  .upload-zone.has-image { border-color: var(--accent); border-style: solid; padding: 1rem; }
+  .upload-zone-label { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--light); margin-top: 0.75rem; display: block; }
+  .upload-zone-sub { font-size: 0.7rem; color: var(--light); margin-top: 0.3rem; }
+  .upload-icon { font-size: 2rem; color: var(--border); }
+  .preview-img { max-width: 100%; max-height: 280px; border-radius: 2px; display: block; margin: 0 auto; }
+  .remove-photo { display: inline-block; margin-top: 0.75rem; font-size: 0.72rem; color: var(--danger); cursor: pointer; letter-spacing: 0.05em; text-transform: uppercase; }
+  input[type=file] { display: none; }
+
+  /* LINK PREVIEW */
+  .link-preview {
+    background: var(--white); border: 1px solid var(--border); border-radius: 4px;
+    padding: 1rem 1.25rem; display: none; margin-top: 0.75rem;
+  }
+  .link-preview.show { display: flex; align-items: center; gap: 0.75rem; }
+  .link-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+  .link-text { font-size: 0.8rem; color: var(--mid); word-break: break-all; }
+
+  .nav { display: flex; gap: 0.75rem; margin-top: 2.5rem; align-items: center; }
+  .btn { height: 44px; padding: 0 1.75rem; border-radius: 2px; font-family: 'DM Sans', sans-serif; font-size: 0.75rem; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: all 0.2s; border: none; }
+  .btn-primary { background: var(--dark); color: var(--white); }
+  .btn-primary:hover { background: var(--accent); }
+  .btn-primary:disabled { background: var(--border); color: var(--light); cursor: not-allowed; }
+  .btn-ghost { background: transparent; color: var(--mid); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--mid); }
+
+  .info-box { background: var(--white); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 0.875rem 1rem; font-size: 0.8rem; color: var(--mid); line-height: 1.55; border-radius: 0 2px 2px 0; margin-bottom: 1.25rem; }
+
+  .gen-wrap { text-align: center; padding: 4rem 0; }
+  .gen-mark { font-family: 'Cormorant Garamond', serif; font-size: 3rem; color: var(--accent); animation: pulse 2s ease-in-out infinite; display: block; margin-bottom: 1.5rem; }
+  @keyframes pulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+  .gen-label { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--light); }
+
+  .success-wrap { text-align: center; padding: 3rem 0; }
+  .success-icon { width: 56px; height: 56px; border-radius: 50%; background: var(--dark); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; }
+  .success-icon svg { width: 24px; height: 24px; stroke: var(--accent); }
+  .success-title { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 300; margin-bottom: 0.75rem; }
+  .success-desc { font-size: 0.85rem; color: var(--mid); line-height: 1.6; max-width: 400px; margin: 0 auto 2rem; }
+  .success-email { display: inline-block; background: var(--white); border: 1px solid var(--border); padding: 0.5rem 1.25rem; border-radius: 2px; font-size: 0.8rem; color: var(--dark); font-weight: 400; letter-spacing: 0.05em; margin-bottom: 2rem; }
+
+  .err-box { background: #FDF0EF; border: 1px solid #E8C5C2; border-left: 3px solid var(--danger); padding: 0.875rem 1rem; font-size: 0.8rem; color: var(--danger); line-height: 1.55; border-radius: 0 2px 2px 0; margin-top: 1rem; display: none; }
+
+  @media (max-width: 600px) {
+    header { padding: 0 1.25rem; }
+    .progress-wrap { padding: 0 1.25rem 1.25rem; }
+    main { padding: 2rem 1.25rem 5rem; }
+    .fr2, .fr3 { grid-template-columns: 1fr; }
+    .step-title { font-size: 1.75rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">MR <span>Advocacy</span></div>
+  <div class="header-sub">Property Presentation Builder</div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-steps">
+    <div class="ps active" id="ps0" onclick="jumpTo(0)"><div class="ps-bar"></div><div class="ps-label">Property</div></div>
+    <div class="ps" id="ps1" onclick="jumpTo(1)"><div class="ps-bar"></div><div class="ps-label">Photos & Link</div></div>
+    <div class="ps" id="ps2" onclick="jumpTo(2)"><div class="ps-bar"></div><div class="ps-label">Rental</div></div>
+    <div class="ps" id="ps3" onclick="jumpTo(3)"><div class="ps-bar"></div><div class="ps-label">Suburb</div></div>
+    <div class="ps" id="ps4" onclick="jumpTo(4)"><div class="ps-bar"></div><div class="ps-label">Client</div></div>
+    <div class="ps" id="ps5"><div class="ps-bar"></div><div class="ps-label">Done</div></div>
+  </div>
+</div>
+
+<main>
+
+<!-- STEP 0: Property -->
+<div class="step active" id="step-0">
+  <div class="step-eyebrow">Step 1 of 5</div>
+  <div class="step-title">Property details</div>
+  <div class="step-desc">Core specs for the top of the presentation.</div>
+
+  <div class="fg"><label>Full address</label><input type="text" id="address" placeholder="8 Brown Road, George Town TAS 7253"></div>
+  <div class="fg"><label>Council / LGA</label><input type="text" id="council" placeholder="George Town Council"></div>
+  <div class="fr2">
+    <div class="fg"><label>Suggested offer price</label><input type="text" id="price" placeholder="$460,000"></div>
+    <div class="fg"><label>Property type</label><select id="proptype"><option>House</option><option>Townhouse</option><option>Apartment / unit</option><option>Villa</option><option>Duplex</option></select></div>
+  </div>
+  <div class="fr3">
+    <div class="fg"><label>Bedrooms</label><input type="number" id="beds" placeholder="3" min="0"></div>
+    <div class="fg"><label>Bathrooms</label><input type="number" id="baths" placeholder="1" min="0"></div>
+    <div class="fg"><label>Car spaces</label><input type="number" id="cars" placeholder="1" min="0"></div>
+  </div>
+  <div class="fr2">
+    <div class="fg"><label>Land area</label><input type="text" id="land" placeholder="713 sqm"></div>
+    <div class="fg"><label>Built area</label><input type="text" id="build" placeholder="99 sqm"></div>
+  </div>
+  <div class="fr2">
+    <div class="fg"><label>Year built</label><input type="text" id="yearbuilt" placeholder="1976"></div>
+    <div class="fg"><label>Distance from nearest CBD</label><input type="text" id="distance" placeholder="50km from Launceston CBD"></div>
+  </div>
+  <div class="fg"><label>Key features / condition notes</label><textarea id="features" placeholder="e.g. Solid brick, north facing, flat block, currently tenanted..."></textarea></div>
+  <div class="nav"><button class="btn btn-primary" onclick="goTo(1)">Next →</button></div>
+</div>
+
+<!-- STEP 1: Photos & Link -->
+<div class="step" id="step-1">
+  <div class="step-eyebrow">Step 2 of 5</div>
+  <div class="step-title">Photos & listing link</div>
+  <div class="step-desc">Upload a hero photo of the property and paste the listing URL.</div>
+
+  <div class="section-label">Property photo</div>
+  <div class="fg">
+    <input type="file" id="photo-input" accept="image/*" onchange="handlePhoto(this)">
+    <div class="upload-zone" id="upload-zone" onclick="document.getElementById('photo-input').click()">
+      <div id="upload-inner">
+        <div class="upload-icon">📷</div>
+        <span class="upload-zone-label">Click to upload photo</span>
+        <div class="upload-zone-sub">JPG, PNG or HEIC — max 5MB</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Listing link</div>
+  <div class="fg">
+    <label>Realestate.com.au URL</label>
+    <input type="url" id="listing-url" placeholder="https://www.realestate.com.au/property-..." oninput="previewLink()">
+    <div class="link-preview" id="link-preview">
+      <div class="link-dot"></div>
+      <div class="link-text" id="link-text"></div>
+    </div>
+    <div class="hint">Paste the full property link — it will appear as a clickable button in the email.</div>
+  </div>
+
+  <div class="nav">
+    <button class="btn btn-ghost" onclick="goTo(0)">← Back</button>
+    <button class="btn btn-primary" onclick="goTo(2)">Next →</button>
+  </div>
+</div>
+
+<!-- STEP 2: Rental -->
+<div class="step" id="step-2">
+  <div class="step-eyebrow">Step 3 of 5</div>
+  <div class="step-title">Rental & insurance</div>
+  <div class="step-desc">Current tenancy, appraisal, and insurance quote.</div>
+
+  <div class="section-label">Current tenancy</div>
+  <div class="fr2">
+    <div class="fg"><label>Current rent (per week)</label><input type="text" id="curr-rent" placeholder="$370 / week"></div>
+    <div class="fg"><label>Lease expiry</label><input type="text" id="lease" placeholder="August 2026"></div>
+  </div>
+  <div class="section-label">Rental appraisal</div>
+  <div class="fr2">
+    <div class="fg"><label>Appraised rent range</label><input type="text" id="appr-rent" placeholder="$420 – $450 / week"></div>
+    <div class="fg"><label>Source / PM agency</label><input type="text" id="appr-source" placeholder="e.g. Ray White George Town"></div>
+  </div>
+  <div class="section-label">Insurance</div>
+  <div class="fg"><label>Insurance quote details</label><textarea id="insurance" style="min-height:70px" placeholder="e.g. Landlord + building: $1,400/year with Suncorp."></textarea><div class="hint">Leave blank if not yet received.</div></div>
+
+  <div class="nav">
+    <button class="btn btn-ghost" onclick="goTo(1)">← Back</button>
+    <button class="btn btn-primary" onclick="goTo(3)">Next →</button>
+  </div>
+</div>
+
+<!-- STEP 3: Suburb -->
+<div class="step" id="step-3">
+  <div class="step-eyebrow">Step 4 of 5</div>
+  <div class="step-title">Suburb & location data</div>
+  <div class="step-desc">Paste Microburbs pocket data and HTAG suburb stats.</div>
+
+  <div class="section-label">Microburbs</div>
+  <div class="fg"><label>Pocket overview stats</label><textarea id="microburbs" style="min-height:90px" placeholder="e.g. Pocket score: 62/100, Owner-occupier: 54%, Walkability: 42..."></textarea></div>
+  <div class="fg"><label>Public housing nearby</label><textarea id="pubhousing" style="min-height:65px" placeholder="e.g. 0 within 500m, 2% within 12km."></textarea></div>
+  <div class="section-label">HTAG</div>
+  <div class="fg"><label>HTAG suburb stats</label><textarea id="htag" style="min-height:90px" placeholder="e.g. Median: $450,000, DOM: 12, SOM: 0.10, Vacancy: 1%, 5yr CAGR: 7%..."></textarea></div>
+  <div class="section-label">Investment rationale</div>
+  <div class="fg"><label>BA investment commentary</label><textarea id="rationale" placeholder="Why this property for this client — the buy thesis..."></textarea></div>
+
+  <div class="nav">
+    <button class="btn btn-ghost" onclick="goTo(2)">← Back</button>
+    <button class="btn btn-primary" onclick="goTo(4)">Next →</button>
+  </div>
+</div>
+
+<!-- STEP 4: Client -->
+<div class="step" id="step-4">
+  <div class="step-eyebrow">Step 5 of 5</div>
+  <div class="step-title">Client details</div>
+  <div class="fr2">
+    <div class="fg"><label>Client name(s)</label><input type="text" id="client" placeholder="e.g. Kam & Chrissy"></div>
+    <div class="fg"><label>Prepared by</label><input type="text" id="baname" placeholder="Madeleine Roberts" value="Madeleine Roberts"></div>
+  </div>
+  <div class="fr2">
+    <div class="fg"><label>Date</label><input type="text" id="date" placeholder="28 April 2026"></div>
+    <div class="fg"><label>Buyer's brief</label><input type="text" id="brief" placeholder="e.g. SMSF, maximum growth, $500k budget"></div>
+  </div>
+  <div class="fg">
+    <label>Your email (presentation sent here)</label>
+    <input type="email" id="your-email" placeholder="chrissy@mradvocacy.com.au">
+    <div class="hint">Enter your email — the finished presentation lands in your inbox.</div>
+  </div>
+  <div class="fg"><label>Additional notes</label><textarea id="extra" style="min-height:65px" placeholder="Anything else to flag for the client..."></textarea></div>
+  <div class="info-box">Comparable sales will appear as "See attached comparable sales report (Pricefinder / RPData)" — add these separately as usual.</div>
+  <div class="nav">
+    <button class="btn btn-ghost" onclick="goTo(3)">← Back</button>
+    <button class="btn btn-primary" id="submit-btn" onclick="submitForm()">Generate & send ↗</button>
+  </div>
+  <div class="err-box" id="err-box"></div>
+</div>
+
+<!-- Generating -->
+<div class="step" id="step-generating">
+  <div class="gen-wrap">
+    <span class="gen-mark">✦</span>
+    <div class="gen-label">Writing your presentation...</div>
+  </div>
+</div>
+
+<!-- Success -->
+<div class="step" id="step-success">
+  <div class="success-wrap">
+    <div class="success-icon">
+      <svg fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div class="success-title">Presentation sent.</div>
+    <div class="success-desc">The property presentation has been emailed to:</div>
+    <div class="success-email" id="success-email-display">—</div>
+    <div class="success-desc">Copy from your inbox, paste into your Word template, and export to PDF.</div>
+    <button class="btn btn-primary" onclick="reset()">Start new presentation</button>
+  </div>
+</div>
+
+</main>
+
+<script>
+  emailjs.init('abTj4_7pv7xkRX4YZ');
+
+  // Supabase
+  const SUPA_URL = 'https://ajqxcthpurhggrljmldy.supabase.co';
+  const SUPA_KEY = 'sb_publishable_jJKK24yc760VC8f8f1tEtw_-ShOIAPY';
+  const supa = supabase.createClient(SUPA_URL, SUPA_KEY);
+
+  async function saveToPortal(params, presentationText) {
+    try {
+      await supa.from('presentations').insert({
+        client_email: params.to_email,
+        client_name: v('client') || 'Client',
+        address: v('address') || '',
+        price: v('price') || '',
+        presentation_text: presentationText,
+        listing_url: v('listing-url') || '',
+        photo_url: params.photo_src ? params.photo_src.substring(0, 500) : ''
+      });
+    } catch(e) {
+      console.log('Portal save error:', e);
+    }
+  }
+
+  let cur = 0;
+  let photoBase64 = null;
+  let photoName = '';
+
+  function goTo(n) {
+    const prevId = typeof cur === 'number' ? 'step-' + cur : 'step-' + cur;
+    document.getElementById(prevId).classList.remove('active');
+    cur = n;
+    const nextId = 'step-' + n;
+    document.getElementById(nextId).classList.add('active');
+    window.scrollTo(0, 0);
+    if (typeof n === 'number' && n <= 5) updateProgress(n);
+  }
+
+  function jumpTo(n) { if (typeof cur === 'number' && n <= cur) goTo(n); }
+
+  function updateProgress(n) {
+    for (let i = 0; i <= 5; i++) {
+      document.getElementById('ps' + i).className = 'ps' + (i < n ? ' done' : i === n ? ' active' : '');
+    }
+  }
+
+  function v(id) { return (document.getElementById(id)?.value || '').trim(); }
+
+  function handlePhoto(input) {
+    const file = input.files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { alert('Photo must be under 5MB.'); return; }
+    photoName = file.name;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      photoBase64 = e.target.result;
+      const zone = document.getElementById('upload-zone');
+      zone.classList.add('has-image');
+      zone.innerHTML = `
+        <img src="${photoBase64}" class="preview-img" alt="Property photo">
+        <span class="remove-photo" onclick="removePhoto(event)">✕ Remove photo</span>
+      `;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removePhoto(e) {
+    e.stopPropagation();
+    photoBase64 = null;
+    photoName = '';
+    const zone = document.getElementById('upload-zone');
+    zone.classList.remove('has-image');
+    zone.innerHTML = `
+      <div id="upload-inner">
+        <div class="upload-icon">📷</div>
+        <span class="upload-zone-label">Click to upload photo</span>
+        <div class="upload-zone-sub">JPG, PNG or HEIC — max 5MB</div>
+      </div>
+    `;
+    zone.onclick = () => document.getElementById('photo-input').click();
+    document.getElementById('photo-input').value = '';
+  }
+
+  function previewLink() {
+    const url = v('listing-url');
+    const preview = document.getElementById('link-preview');
+    const text = document.getElementById('link-text');
+    if (url.startsWith('http')) {
+      preview.classList.add('show');
+      text.textContent = url;
+    } else {
+      preview.classList.remove('show');
+    }
+  }
+
+  function buildPresentation() {
+    const baName = v('baname') || 'Madeleine Roberts';
+    const client = v('client') || 'Client';
+    const address = v('address') || 'Address not provided';
+    const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address);
+    const listingUrl = v('listing-url');
+
+    let yieldCurrent = '';
+    let yieldAppraised = '';
+    const rentCurNum = parseFloat((v('curr-rent') || '').replace(/[^0-9.]/g, ''));
+    const priceNum = parseFloat((v('price') || '').replace(/[^0-9.]/g, ''));
+    if (rentCurNum && priceNum) yieldCurrent = '\nGross yield (current):   ' + ((rentCurNum * 52) / priceNum * 100).toFixed(1) + '%';
+    const rentApprStr = (v('appr-rent') || '').replace(/[^0-9.\-–]/g, ' ').trim().split(/[\s\-–]+/);
+    const rentApprHigh = parseFloat(rentApprStr[rentApprStr.length - 1]);
+    if (rentApprHigh && priceNum) yieldAppraised = '\nGross yield (appraised): ' + ((rentApprHigh * 52) / priceNum * 100).toFixed(1) + '%';
+
+    return `PROPERTY PRESENTATION
+Prepared for: ${client}
+Prepared by: ${baName} | MR Advocacy
+Date: ${v('date') || 'April 2026'}
+Buyer's brief: ${v('brief') || 'Investment property'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PROPERTY OVERVIEW
+
+${address} has been identified for ${client} in line with their investment brief.${v('features') ? ' The property is ' + v('features').toLowerCase() + '.' : ''} It represents a considered acquisition with strong fundamentals across yield, growth, and tenant demand.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PROPERTY DETAILS
+
+Address:            ${address}
+Council:            ${v('council') || 'TBC'}
+Property type:      ${v('proptype')}
+Bedrooms:           ${v('beds') || 'TBC'}
+Bathrooms:          ${v('baths') || 'TBC'}
+Car spaces:         ${v('cars') || 'TBC'}
+Land area:          ${v('land') || 'TBC'}
+Built area:         ${v('build') || 'TBC'}
+Year built:         ${v('yearbuilt') || 'TBC'}
+Distance from CBD:  ${v('distance') || 'TBC'}
+Offer price:        ${v('price') || 'TBC'}
+${listingUrl ? 'Listing:            ' + listingUrl : ''}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+RENTAL APPRAISAL
+
+Current tenancy:    ${v('curr-rent') || 'TBC'} per week
+Lease expiry:       ${v('lease') || 'TBC'}
+Rental appraisal:   ${v('appr-rent') || 'TBC'} per week
+Source:             ${v('appr-source') || 'TBC'}${yieldCurrent}${yieldAppraised}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PROPERTY INSURANCE
+
+${v('insurance') || 'Insurance quote to be provided prior to settlement. MR Advocacy recommends landlord and building cover is confirmed before exchange.'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SATELLITE VIEW
+
+${mapsUrl}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PUBLIC HOUSING NEARBY
+
+${v('pubhousing') || 'See Microburbs map attached.'}
+See Microburbs map attached.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SUBURB OVERVIEW
+
+${v('htag') ? 'HTAG Data: ' + v('htag') : ''}
+${v('microburbs') ? 'Pocket Data: ' + v('microburbs') : ''}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+COMPARABLE SALES
+
+See attached comparable sales report (Pricefinder / RPData).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+MR ADVOCACY RECOMMENDATION
+
+${v('rationale') || 'Investment rationale to be added by BA.'}
+${v('extra') ? '\nAdditional notes: ' + v('extra') : ''}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Prepared by ${baName} | MR Advocacy
+hello@mradvocacy.com.au | mradvocacy.com.au
+
+Disclaimer: This presentation is prepared for the named client only and is based on information available at the time of preparation. MR Advocacy recommends clients conduct their own due diligence prior to purchase.`;
+  }
+
+  async function submitForm() {
+    const email = v('your-email');
+    if (!email) {
+      const err = document.getElementById('err-box');
+      err.textContent = 'Please enter your email address.';
+      err.style.display = 'block';
+      return;
+    }
+    document.getElementById('err-box').style.display = 'none';
+    document.getElementById('submit-btn').disabled = true;
+    goTo('generating');
+    updateProgress(5);
+
+    const presentation = buildPresentation();
+    const address = v('address') || 'Property';
+    const listingUrl = v('listing-url');
+
+    // Build template params
+    const params = {
+      to_email: email,
+      address: address,
+      presentation: presentation,
+      from_email: email,
+      listing_url: listingUrl || '',
+      listing_label: listingUrl ? 'View Property Listing →' : '',
+      has_photo: photoBase64 ? 'yes' : 'no',
+      photo_src: photoBase64 || ''
+    };
+
+    try {
+      await emailjs.send('service_xf7a1ku', 'template_ufv3b0q', params);
+      await saveToPortal(params, presentation);
+      document.getElementById('success-email-display').textContent = email;
+      goTo('success');
+    } catch(e) {
+      goTo(4);
+      document.getElementById('submit-btn').disabled = false;
+      const err = document.getElementById('err-box');
+      err.textContent = 'Email failed: ' + (e?.text || e?.message || 'unknown error') + '. Please try again.';
+      err.style.display = 'block';
+    }
+  }
+
+  function reset() {
+    document.querySelectorAll('input:not([type=file]), textarea').forEach(el => el.value = '');
+    document.getElementById('baname').value = 'Madeleine Roberts';
+    photoBase64 = null;
+    photoName = '';
+    document.getElementById('link-preview').classList.remove('show');
+    goTo(0);
+    updateProgress(0);
+    document.getElementById('submit-btn').disabled = false;
+  }
+</script>
+</body>
+</html>

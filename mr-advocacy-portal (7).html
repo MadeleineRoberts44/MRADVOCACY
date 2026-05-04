@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MR Advocacy — Client Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --dark: #141412;
+  --dark2: #1E1E1B;
+  --cream: #F5F1EB;
+  --cream2: #EDE8E0;
+  --gold: #C4A882;
+  --gold-light: #D4BC9C;
+  --mid: #6B6860;
+  --light: #A8A49C;
+  --border: #E2DDD5;
+  --white: #FFFFFF;
+  --success: #2E7D52;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body { background: var(--cream); color: var(--dark); font-family: 'DM Sans', sans-serif; font-weight: 300; min-height: 100vh; }
+
+
+/* FOCUS PILLS */
+.focus-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.focus-pill {
+  padding: 0.4rem 1rem; border-radius: 2px; border: 1px solid var(--border);
+  font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+  cursor: pointer; transition: all 0.2s; color: var(--mid); background: var(--cream);
+  user-select: none;
+}
+.focus-pill:hover { border-color: var(--gold); color: var(--dark); }
+.focus-pill.active { background: var(--dark); color: var(--white); border-color: var(--dark); }
+
+/* LOGIN SCREEN */
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: stretch;
+}
+.login-left {
+  width: 52%;
+  background: var(--dark);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3rem;
+  position: relative;
+  overflow: hidden;
+}
+.login-left::before {
+  content: '';
+  position: absolute;
+  top: -100px; right: -100px;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(196,168,130,0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+.login-left::after {
+  content: '';
+  position: absolute;
+  bottom: -80px; left: -80px;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(196,168,130,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.login-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4rem;
+  font-weight: 300;
+  color: var(--white);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.login-logo span { color: var(--gold); }
+.login-tagline {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 3.2rem;
+  font-weight: 300;
+  color: var(--white);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.login-tagline em { color: var(--gold); font-style: italic; }
+.login-sub {
+  font-size: 0.8rem;
+  color: var(--light);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.login-right {
+  width: 48%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  background: var(--cream);
+}
+.login-form-wrap { width: 100%; max-width: 360px; }
+.login-eyebrow {
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.75rem;
+}
+.login-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem;
+  font-weight: 300;
+  margin-bottom: 0.5rem;
+}
+.login-desc { font-size: 0.85rem; color: var(--mid); line-height: 1.6; margin-bottom: 2rem; }
+.form-field { margin-bottom: 1rem; }
+.form-field label { display: block; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mid); margin-bottom: 0.4rem; }
+.form-field input {
+  width: 100%; height: 46px; padding: 0 1rem;
+  background: var(--white); border: 1px solid var(--border); border-radius: 2px;
+  font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: var(--dark);
+  transition: border-color 0.2s;
+}
+.form-field input:focus { outline: none; border-color: var(--gold); }
+.btn-login {
+  width: 100%; height: 46px; background: var(--dark); color: var(--white);
+  border: none; border-radius: 2px; font-family: 'DM Sans', sans-serif;
+  font-size: 0.75rem; font-weight: 400; letter-spacing: 0.15em; text-transform: uppercase;
+  cursor: pointer; transition: background 0.2s; margin-top: 0.5rem;
+}
+.btn-login:hover { background: var(--gold); color: var(--dark); }
+.magic-sent {
+  display: none;
+  text-align: center;
+  padding: 2rem 0;
+}
+.magic-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+.magic-title { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 300; margin-bottom: 0.5rem; }
+.magic-desc { font-size: 0.82rem; color: var(--mid); line-height: 1.6; }
+
+/* PORTAL */
+.portal { display: none; min-height: 100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0;
+  width: 240px; background: var(--dark); z-index: 100;
+  display: flex; flex-direction: column;
+  padding: 0;
+}
+.sidebar-logo {
+  padding: 1.75rem 1.5rem 1.5rem;
+  border-bottom: 1px solid #2A2A26;
+}
+.sidebar-logo-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem; font-weight: 300; color: var(--white);
+  letter-spacing: 0.15em; text-transform: uppercase;
+}
+.sidebar-logo-text span { color: var(--gold); }
+.sidebar-client {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid #2A2A26;
+}
+.sidebar-client-label { font-size: 0.6rem; color: var(--light); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 4px; }
+.sidebar-client-name { font-size: 0.9rem; color: var(--white); font-weight: 400; }
+.sidebar-client-status {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin-top: 6px; font-size: 0.68rem; color: var(--gold);
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.status-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+
+.sidebar-nav { flex: 1; padding: 1rem 0; }
+.nav-section-label {
+  font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: #444; padding: 0.75rem 1.5rem 0.4rem;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.65rem 1.5rem; cursor: pointer;
+  font-size: 0.82rem; color: var(--light);
+  transition: all 0.15s; border-left: 2px solid transparent;
+  text-decoration: none;
+}
+.nav-item:hover { color: var(--white); background: rgba(255,255,255,0.04); }
+.nav-item.active { color: var(--white); border-left-color: var(--gold); background: rgba(196,168,130,0.08); }
+.nav-icon { width: 16px; text-align: center; font-size: 0.85rem; opacity: 0.7; }
+.nav-badge {
+  margin-left: auto; background: var(--gold); color: var(--dark);
+  font-size: 0.6rem; font-weight: 500; padding: 1px 6px; border-radius: 10px;
+}
+
+.sidebar-footer {
+  padding: 1.25rem 1.5rem;
+  border-top: 1px solid #2A2A26;
+  font-size: 0.72rem; color: #444;
+  line-height: 1.5;
+}
+.sidebar-footer a { color: var(--gold); text-decoration: none; }
+
+/* MAIN CONTENT */
+.portal-main {
+  margin-left: 240px;
+  min-height: 100vh;
+  background: var(--cream);
+}
+.portal-topbar {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2.5rem;
+  height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3rem; font-weight: 400; color: var(--dark);
+}
+.topbar-right { display: flex; align-items: center; gap: 1.5rem; }
+.topbar-date { font-size: 0.75rem; color: var(--light); letter-spacing: 0.05em; }
+.topbar-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--gold); display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 500; color: var(--dark); letter-spacing: 0.05em;
+}
+
+.portal-content { padding: 2.5rem; }
+
+/* TABS */
+.tab-content { display: none; }
+.tab-content.active { display: block; animation: fadeUp 0.3s ease; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* OVERVIEW TAB */
+.greeting { margin-bottom: 2.5rem; }
+.greeting-eyebrow { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.4rem; }
+.greeting-title { font-family: 'Cormorant Garamond', serif; font-size: 2.4rem; font-weight: 300; line-height: 1.1; }
+.greeting-title em { font-style: italic; color: var(--mid); }
+
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; }
+.stat-card {
+  background: var(--white); border: 1px solid var(--border); border-radius: 3px;
+  padding: 1.25rem 1.5rem;
+}
+.stat-label { font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--light); margin-bottom: 0.5rem; }
+.stat-value { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 400; color: var(--dark); line-height: 1; }
+.stat-sub { font-size: 0.72rem; color: var(--mid); margin-top: 0.3rem; }
+
+/* TIMELINE */
+.timeline-card {
+  background: var(--white); border: 1px solid var(--border); border-radius: 3px;
+  padding: 1.75rem 2rem; margin-bottom: 1.5rem;
+}
+.card-title { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--light); margin-bottom: 1.25rem; }
+.timeline-steps { display: flex; align-items: flex-start; gap: 0; }
+.tl-step { flex: 1; position: relative; }
+.tl-step:not(:last-child)::after {
+  content: ''; position: absolute;
+  top: 14px; left: calc(50% + 14px);
+  right: calc(-50% + 14px);
+  height: 1px; background: var(--border);
+}
+.tl-step.done:not(:last-child)::after { background: var(--gold); }
+.tl-dot-wrap { display: flex; justify-content: center; margin-bottom: 0.6rem; }
+.tl-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--border); background: var(--white);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.65rem; color: var(--light); position: relative; z-index: 1;
+}
+.tl-step.done .tl-dot { background: var(--gold); border-color: var(--gold); color: var(--dark); font-weight: 500; }
+.tl-step.active .tl-dot { border-color: var(--gold); color: var(--gold); background: var(--white); box-shadow: 0 0 0 3px rgba(196,168,130,0.15); }
+.tl-step-label { text-align: center; font-size: 0.7rem; color: var(--light); letter-spacing: 0.05em; }
+.tl-step.done .tl-step-label, .tl-step.active .tl-step-label { color: var(--dark); }
+.tl-step.active .tl-step-label { font-weight: 500; }
+
+/* PRESENTATIONS TAB */
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+.section-title { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 300; }
+.section-count { font-size: 0.72rem; color: var(--light); letter-spacing: 0.1em; }
+
+.pres-card {
+  background: var(--white); border: 1px solid var(--border); border-radius: 3px;
+  padding: 1.5rem 2rem; margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 1.5rem;
+  transition: border-color 0.2s, box-shadow 0.2s; cursor: pointer;
+}
+.pres-card:hover { border-color: var(--gold); box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+.pres-thumb {
+  width: 80px; height: 60px; background: var(--cream2); border-radius: 2px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; flex-shrink: 0; overflow: hidden;
+}
+.pres-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.pres-info { flex: 1; }
+.pres-address { font-size: 0.95rem; font-weight: 400; color: var(--dark); margin-bottom: 3px; }
+.pres-meta { font-size: 0.75rem; color: var(--light); }
+.pres-price { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 400; color: var(--dark); }
+.pres-tag {
+  display: inline-block; font-size: 0.65rem; padding: 3px 8px; border-radius: 2px;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  background: rgba(196,168,130,0.15); color: var(--gold);
+}
+.pres-arrow { color: var(--light); font-size: 1.2rem; }
+
+/* CALCULATORS TAB */
+.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.calc-card {
+  background: var(--white); border: 1px solid var(--border); border-radius: 3px;
+  padding: 1.75rem; cursor: pointer; transition: all 0.2s;
+}
+.calc-card:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+.calc-icon { font-size: 1.75rem; margin-bottom: 1rem; }
+.calc-name { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 400; margin-bottom: 0.4rem; }
+.calc-desc { font-size: 0.78rem; color: var(--mid); line-height: 1.5; }
+
+/* ACTIVE CALCULATOR */
+.calc-panel {
+  background: var(--white); border: 1px solid var(--border); border-radius: 3px;
+  padding: 2rem; margin-top: 1.5rem; display: none;
+}
+.calc-panel.show { display: block; animation: fadeUp 0.25s ease; }
+.calc-panel-title { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 300; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.calc-close { font-size: 0.72rem; color: var(--light); cursor: pointer; letter-spacing: 0.1em; text-transform: uppercase; }
+.calc-close:hover { color: var(--dark); }
+.calc-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+.cf { }
+.cf label { display: block; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mid); margin-bottom: 0.4rem; }
+.cf input, .cf select {
+  width: 100%; height: 40px; padding: 0 0.875rem;
+  background: var(--cream); border: 1px solid var(--border); border-radius: 2px;
+  font-family: 'DM Sans', sans-serif; font-size: 0.875rem; color: var(--dark);
+}
+.cf input:focus, .cf select:focus { outline: none; border-color: var(--gold); background: var(--white); }
+.calc-btn {
+  height: 40px; padding: 0 1.5rem; background: var(--dark); color: var(--white);
+  border: none; border-radius: 2px; font-family: 'DM Sans', sans-serif;
+  font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer;
+  transition: background 0.2s;
+}
+.calc-btn:hover { background: var(--gold); color: var(--dark); }
+.calc-result {
+  background: var(--dark); border-radius: 3px; padding: 1.5rem 2rem;
+  display: none; margin-top: 1rem;
+}
+.calc-result.show { display: block; animation: fadeUp 0.2s ease; }
+.result-label { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--light); margin-bottom: 0.5rem; }
+.result-value { font-family: 'Cormorant Garamond', serif; font-size: 2.8rem; font-weight: 300; color: var(--white); line-height: 1; }
+.result-sub { font-size: 0.78rem; color: var(--gold); margin-top: 0.5rem; }
+
+/* DOCS TAB */
+.doc-row {
+  background: var(--white); border: 1px solid var(--border); border-radius: 3px;
+  padding: 1rem 1.5rem; margin-bottom: 0.75rem;
+  display: flex; align-items: center; gap: 1rem;
+  transition: border-color 0.2s; cursor: pointer;
+}
+.doc-row:hover { border-color: var(--gold); }
+.doc-icon { font-size: 1.2rem; width: 32px; text-align: center; flex-shrink: 0; }
+.doc-name { flex: 1; font-size: 0.88rem; color: var(--dark); }
+.doc-date { font-size: 0.72rem; color: var(--light); }
+.doc-type {
+  font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 2px;
+  background: var(--cream2); color: var(--mid);
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .login-left { display: none; }
+  .login-right { width: 100%; }
+  .sidebar { transform: translateX(-100%); }
+  .portal-main { margin-left: 0; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .calc-grid { grid-template-columns: 1fr; }
+  .calc-fields { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div class="login-screen" id="login-screen">
+  <div class="login-left">
+    <div class="login-logo">MR <span>Advocacy</span></div>
+    <div class="login-tagline">Your property journey,<br><em>all in one place.</em></div>
+    <div class="login-sub">Investment · Strategy · Results</div>
+  </div>
+  <div class="login-right">
+    <div class="login-form-wrap">
+      <div id="login-form-inner">
+        <div class="login-eyebrow">Client portal</div>
+        <div class="login-title">Welcome back.</div>
+        <div class="login-desc">Enter your email and we'll send you a secure link to access your portal — no password needed.</div>
+        <div class="form-field">
+          <label>Email address</label>
+          <input type="email" id="login-email" placeholder="kam@email.com" onkeydown="if(event.key==='Enter')sendMagicLink()">
+        </div>
+        <button class="btn-login" onclick="sendMagicLink()">Send my access link →</button>
+      </div>
+      <div class="magic-sent" id="magic-sent">
+        <div class="magic-icon">✉️</div>
+        <div class="magic-title">Check your inbox.</div>
+        <div class="magic-desc">We've sent a secure access link to <strong id="sent-to-email"></strong>.<br><br>Click the link in the email to access your portal. It expires in 24 hours.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PORTAL -->
+<div class="portal" id="portal">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-text">MR <span>Advocacy</span></div>
+    </div>
+    <div class="sidebar-client">
+      <div class="sidebar-client-label">Your portal</div>
+      <div class="sidebar-client-name" id="sidebar-name">Kam & Chrissy Singh</div>
+      <div class="sidebar-client-status"><div class="status-dot"></div> Active client</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+      <div class="nav-item active" onclick="showTab('overview', this)">
+        <span class="nav-icon">⌂</span> Dashboard
+      </div>
+      <div class="nav-section-label">Your journey</div>
+      <div class="nav-item" onclick="showTab('presentations', this)">
+        <span class="nav-icon">◈</span> Property Presentations
+        <span class="nav-badge">2</span>
+      </div>
+      <div class="nav-item" onclick="showTab('calculators', this)">
+        <span class="nav-icon">◎</span> Calculators
+      </div>
+      <div class="nav-item" onclick="showTab('reports', this)">
+        <span class="nav-icon">◻</span> Suburb Reports
+        <span class="nav-badge">1</span>
+      </div>
+      <div class="nav-item" onclick="showTab('documents', this)">
+        <span class="nav-icon">◇</span> Documents
+      </div>
+      <div class="nav-section-label">Support</div>
+      <div class="nav-item" onclick="showTab('contact', this)">
+        <span class="nav-icon">◁</span> Contact Madeleine
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      MR Advocacy<br>
+      <a href="mailto:hello@mradvocacy.com.au">hello@mradvocacy.com.au</a>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="portal-main">
+    <div class="portal-topbar">
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-right">
+        <div class="topbar-date" id="topbar-date"></div>
+        <div class="topbar-avatar" id="topbar-avatar">KS</div>
+      </div>
+    </div>
+
+    <div class="portal-content">
+
+      <!-- OVERVIEW TAB -->
+      <div class="tab-content active" id="tab-overview">
+        <div class="greeting">
+          <div class="greeting-eyebrow">Tuesday, 28 April 2026</div>
+          <div class="greeting-title">Good afternoon, <em>Kam & Chrissy.</em></div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-label">Properties reviewed</div>
+            <div class="stat-value">2</div>
+            <div class="stat-sub">This engagement</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Budget</div>
+            <div class="stat-value">$500k</div>
+            <div class="stat-sub">SMSF acquisition</div>
+          </div>
+          <div class="stat-card" style="grid-column:span 2;">
+            <div class="stat-label" style="margin-bottom:0.75rem;">Investment focus</div>
+            <div class="focus-pills" id="focus-pills">
+              <div class="focus-pill" onclick="toggleFocus(this)">Capital Growth</div>
+              <div class="focus-pill active" onclick="toggleFocus(this)">Yield</div>
+              <div class="focus-pill" onclick="toggleFocus(this)">Both</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-card">
+          <div class="card-title">Buying journey</div>
+          <div class="timeline-steps">
+            <div class="tl-step done">
+              <div class="tl-dot-wrap"><div class="tl-dot">✓</div></div>
+              <div class="tl-step-label">Onboarded</div>
+            </div>
+            <div class="tl-step done">
+              <div class="tl-dot-wrap"><div class="tl-dot">✓</div></div>
+              <div class="tl-step-label">Brief set</div>
+            </div>
+            <div class="tl-step active">
+              <div class="tl-dot-wrap"><div class="tl-dot">→</div></div>
+              <div class="tl-step-label">Shortlisting</div>
+            </div>
+            <div class="tl-step">
+              <div class="tl-dot-wrap"><div class="tl-dot"></div></div>
+              <div class="tl-step-label">Property secured</div>
+            </div>
+            <div class="tl-step">
+              <div class="tl-dot-wrap"><div class="tl-dot"></div></div>
+              <div class="tl-step-label">B&amp;P booked</div>
+            </div>
+            <div class="tl-step">
+              <div class="tl-dot-wrap"><div class="tl-dot"></div></div>
+              <div class="tl-step-label">Unconditional</div>
+            </div>
+            <div class="tl-step">
+              <div class="tl-dot-wrap"><div class="tl-dot"></div></div>
+              <div class="tl-step-label">Settlement</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-card" style="background:var(--dark);border-color:var(--dark);">
+          <div class="card-title" style="color:#444;">Latest from MR Advocacy</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--white);margin-bottom:0.5rem;">New presentation ready — 8 Brown Road, George Town</div>
+          <div style="font-size:0.78rem;color:var(--light);margin-bottom:1.25rem;">Added 28 April 2026 · Strong yield play, sub-1% vacancy</div>
+          <div onclick="showTab('presentations', document.querySelector('[onclick*=presentations]'))" style="font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);cursor:pointer;">View presentation →</div>
+        </div>
+      </div>
+
+      <!-- PRESENTATIONS TAB -->
+      <div class="tab-content" id="tab-presentations">
+        <div class="section-header">
+          <div class="section-title">Property Presentations</div>
+          <div class="section-count" id="pres-count">Loading...</div>
+        </div>
+        <div id="pres-list">
+          <div style="padding:2rem;text-align:center;color:var(--light);font-size:0.85rem;">Loading presentations...</div>
+        </div>
+      </div>
+
+      <!-- PRESENTATION MODAL -->
+      <div id="pres-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:999;align-items:center;justify-content:center;padding:1.5rem;">
+        <div style="background:var(--white);border-radius:4px;max-width:680px;width:100%;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;">
+          <div style="padding:1.5rem 2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--white);z-index:1;">
+            <div>
+              <div style="font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:3px;">Property Presentation</div>
+              <div style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:400;" id="modal-address"></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:1rem;">
+              <a id="modal-link" href="#" target="_blank" style="font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);text-decoration:none;">View listing ↗</a>
+              <span onclick="document.getElementById('pres-modal').style.display='none'" style="font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--light);cursor:pointer;">✕ Close</span>
+            </div>
+          </div>
+          <div style="padding:2rem;font-family:Arial,sans-serif;font-size:14px;line-height:1.8;white-space:pre-wrap;color:var(--dark);" id="modal-body"></div>
+          <div style="padding:1rem 2rem;border-top:1px solid var(--border);background:var(--cream);font-size:0.72rem;color:var(--light);text-align:center;">
+            Prepared by MR Advocacy · mradvocacy.com.au
+          </div>
+        </div>
+      </div>
+
+      <!-- CALCULATORS TAB -->
+      <div class="tab-content" id="tab-calculators">
+        <div class="section-header">
+          <div class="section-title">Calculators</div>
+        </div>
+
+        <div class="calc-grid">
+          <div class="calc-card" onclick="showCalc('yield')">
+            <div class="calc-icon">%</div>
+            <div class="calc-name">Rental Yield</div>
+            <div class="calc-desc">Calculate gross and net rental yield based on purchase price and weekly rent.</div>
+          </div>
+          <div class="calc-card" onclick="showCalc('cashflow')">
+            <div class="calc-icon">$</div>
+            <div class="calc-name">Cash Flow</div>
+            <div class="calc-desc">Estimate weekly and annual cash flow after mortgage, rates, insurance and management.</div>
+          </div>
+          <div class="calc-card" onclick="showCalc('stamp')">
+            <div class="calc-icon">◈</div>
+            <div class="calc-name">Stamp Duty</div>
+            <div class="calc-desc">Estimate stamp duty costs by state for investment property purchases.</div>
+          </div>
+          <div class="calc-card" onclick="showCalc('growth')">
+            <div class="calc-icon">↗</div>
+            <div class="calc-name">Capital Growth</div>
+            <div class="calc-desc">Project future property value based on historical growth rates over 5, 10 or 20 years.</div>
+          </div>
+        </div>
+
+        <!-- YIELD CALCULATOR -->
+        <div class="calc-panel" id="calc-yield">
+          <div class="calc-panel-title">Rental Yield Calculator <span class="calc-close" onclick="hideCalc('yield')">✕ Close</span></div>
+          <div class="calc-fields">
+            <div class="cf"><label>Purchase price</label><input type="number" id="y-price" placeholder="460000" oninput="calcYield()"></div>
+            <div class="cf"><label>Weekly rent</label><input type="number" id="y-rent" placeholder="450" oninput="calcYield()"></div>
+            <div class="cf"><label>Annual costs (rates, insurance, PM)</label><input type="number" id="y-costs" placeholder="5000" oninput="calcYield()"></div>
+          </div>
+          <div class="calc-result" id="yield-result">
+            <div class="result-label">Gross rental yield</div>
+            <div class="result-value" id="yield-gross">—</div>
+            <div class="result-sub" id="yield-net"></div>
+          </div>
+        </div>
+
+        <!-- CASHFLOW CALCULATOR -->
+        <div class="calc-panel" id="calc-cashflow">
+          <div class="calc-panel-title">Cash Flow Calculator <span class="calc-close" onclick="hideCalc('cashflow')">✕ Close</span></div>
+          <div class="calc-fields">
+            <div class="cf"><label>Purchase price</label><input type="number" id="cf-price" placeholder="460000" oninput="calcCashflow()"></div>
+            <div class="cf"><label>Weekly rent</label><input type="number" id="cf-rent" placeholder="450" oninput="calcCashflow()"></div>
+            <div class="cf"><label>Interest rate (%)</label><input type="number" id="cf-rate" placeholder="6.2" step="0.1" oninput="calcCashflow()"></div>
+            <div class="cf"><label>Loan amount</label><input type="number" id="cf-loan" placeholder="368000" oninput="calcCashflow()"></div>
+            <div class="cf"><label>Annual costs (rates, insurance, PM)</label><input type="number" id="cf-costs" placeholder="5000" oninput="calcCashflow()"></div>
+          </div>
+          <div class="calc-result" id="cashflow-result">
+            <div class="result-label">Annual cash flow</div>
+            <div class="result-value" id="cf-annual">—</div>
+            <div class="result-sub" id="cf-weekly"></div>
+          </div>
+        </div>
+
+        <!-- STAMP DUTY CALCULATOR -->
+        <div class="calc-panel" id="calc-stamp">
+          <div class="calc-panel-title">Stamp Duty Calculator <span class="calc-close" onclick="hideCalc('stamp')">✕ Close</span></div>
+          <div class="calc-fields">
+            <div class="cf"><label>Purchase price</label><input type="number" id="sd-price" placeholder="460000" oninput="calcStamp()"></div>
+            <div class="cf"><label>State</label>
+              <select id="sd-state" onchange="calcStamp()">
+                <option value="VIC">Victoria</option>
+                <option value="TAS" selected>Tasmania</option>
+                <option value="NSW">New South Wales</option>
+                <option value="QLD">Queensland</option>
+                <option value="SA">South Australia</option>
+                <option value="WA">Western Australia</option>
+              </select>
+            </div>
+          </div>
+          <div class="calc-result" id="stamp-result">
+            <div class="result-label">Estimated stamp duty</div>
+            <div class="result-value" id="sd-amount">—</div>
+            <div class="result-sub" id="sd-note">Investment property, approximate estimate only</div>
+          </div>
+        </div>
+
+        <!-- GROWTH CALCULATOR -->
+        <div class="calc-panel" id="calc-growth">
+          <div class="calc-panel-title">Capital Growth Projector <span class="calc-close" onclick="hideCalc('growth')">✕ Close</span></div>
+          <div class="calc-fields">
+            <div class="cf"><label>Purchase price</label><input type="number" id="cg-price" placeholder="460000" oninput="calcGrowth()"></div>
+            <div class="cf"><label>Annual growth rate (%)</label><input type="number" id="cg-rate" placeholder="7" step="0.5" oninput="calcGrowth()"></div>
+            <div class="cf"><label>Years</label><input type="number" id="cg-years" placeholder="10" oninput="calcGrowth()"></div>
+          </div>
+          <div class="calc-result" id="growth-result">
+            <div class="result-label">Projected value</div>
+            <div class="result-value" id="cg-value">—</div>
+            <div class="result-sub" id="cg-gain"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPORTS TAB -->
+      <div class="tab-content" id="tab-reports">
+        <div class="section-header">
+          <div class="section-title">Suburb Reports</div>
+          <div class="section-count">1 report</div>
+        </div>
+        <div class="doc-row">
+          <div class="doc-icon">📊</div>
+          <div class="doc-name">George Town TAS — HTAG Suburb Report</div>
+          <div class="doc-date">28 Apr 2026</div>
+          <div class="doc-type">HTAG</div>
+        </div>
+      </div>
+
+      <!-- DOCUMENTS TAB -->
+      <div class="tab-content" id="tab-documents">
+        <div class="section-header">
+          <div class="section-title">Documents</div>
+        </div>
+        <div style="padding:3rem;text-align:center;background:var(--white);border:1px solid var(--border);border-radius:3px;">
+          <div style="font-size:2rem;margin-bottom:1rem;">◇</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--mid);margin-bottom:0.5rem;">No documents yet</div>
+          <div style="font-size:0.8rem;color:var(--light);">MR Advocacy will upload documents here as your purchase progresses.</div>
+        </div>
+      </div>
+
+      <!-- CONTACT TAB -->
+      <div class="tab-content" id="tab-contact">
+        <div class="section-header">
+          <div class="section-title">Contact Madeleine</div>
+        </div>
+        <div class="timeline-card">
+          <div style="display:flex;gap:1.5rem;align-items:center;margin-bottom:1.5rem;">
+            <div style="width:56px;height:56px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--dark);flex-shrink:0;">MR</div>
+            <div>
+              <div style="font-size:1rem;font-weight:400;margin-bottom:2px;">Madeleine Roberts</div>
+              <div style="font-size:0.78rem;color:var(--mid);">Director · MR Advocacy</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+            <a href="mailto:hello@mradvocacy.com.au" style="display:flex;align-items:center;gap:0.75rem;padding:0.875rem 1rem;background:var(--cream);border:1px solid var(--border);border-radius:2px;text-decoration:none;color:var(--dark);font-size:0.82rem;transition:border-color 0.2s;" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border)'">
+              <span>✉</span> hello@mradvocacy.com.au
+            </a>
+            <a href="https://mradvocacy.com.au" target="_blank" style="display:flex;align-items:center;gap:0.75rem;padding:0.875rem 1rem;background:var(--cream);border:1px solid var(--border);border-radius:2px;text-decoration:none;color:var(--dark);font-size:0.82rem;transition:border-color 0.2s;" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border)'">
+              <span>↗</span> mradvocacy.com.au
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// Supabase
+  const SUPA_URL = 'https://ajqxcthpurhggrljmldy.supabase.co';
+  const SUPA_KEY = 'sb_publishable_jJKK24yc760VC8f8f1tEtw_-ShOIAPY';
+  const supa = supabase.createClient(SUPA_URL, SUPA_KEY);
+  let currentEmail = '';
+
+  // Set date
+document.getElementById('topbar-date').textContent = new Date().toLocaleDateString('en-AU', {weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+async function sendMagicLink() {
+  const email = document.getElementById('login-email').value.trim();
+  if (!email || !email.includes('@')) return;
+  currentEmail = email;
+  document.getElementById('sent-to-email').textContent = email;
+  document.getElementById('login-form-inner').style.display = 'none';
+  document.getElementById('magic-sent').style.display = 'block';
+  // Load portal after short delay (production: verify magic link token)
+  setTimeout(async () => {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('portal').style.display = 'block';
+    await loadPresentations(email);
+  }, 1500);
+}
+
+async function loadPresentations(email) {
+  const { data, error } = await supa
+    .from('presentations')
+    .select('*')
+    .eq('client_email', email)
+    .order('created_at', { ascending: false });
+
+  if (error || !data) return;
+
+  const container = document.getElementById('pres-list');
+  const count = document.getElementById('pres-count');
+  if (!container) return;
+
+  count.textContent = data.length + ' presentation' + (data.length !== 1 ? 's' : '');
+
+  if (data.length === 0) {
+    container.innerHTML = '<div style="padding:2rem;text-align:center;background:var(--white);border:1px solid var(--border);border-radius:3px;"><div style=\'font-size:0.85rem;color:var(--light)\'>No presentations yet — MR Advocacy will add these shortly.</div></div>';
+    return;
+  }
+
+  container.innerHTML = data.map(p => `
+    <div class="pres-card" onclick="showPresentation('${p.id}')">
+      <div class="pres-thumb">${p.photo_url ? '<img src="'+p.photo_url+'" style="width:100%;height:100%;object-fit:cover">' : '🏠'}</div>
+      <div class="pres-info">
+        <div class="pres-address">${p.address || 'Address TBC'}</div>
+        <div class="pres-meta">${new Date(p.created_at).toLocaleDateString('en-AU', {day:'numeric',month:'short',year:'numeric'})} · ${p.client_name || ''}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="pres-price">${p.price || ''}</div>
+        <div class="pres-tag" style="margin-top:4px;">View</div>
+      </div>
+      <div class="pres-arrow">›</div>
+    </div>
+  `).join('');
+
+  // Update badge
+  document.querySelectorAll('.nav-badge').forEach(b => { if (b.closest('[onclick*=presentations]')) b.textContent = data.length; });
+
+  // Store for modal
+  window._presentations = data;
+}
+
+function showPresentation(id) {
+  const p = (window._presentations || []).find(x => x.id == id);
+  if (!p) return;
+  const modal = document.getElementById('pres-modal');
+  document.getElementById('modal-address').textContent = p.address || 'Property';
+  document.getElementById('modal-body').textContent = p.presentation_text || '';
+  document.getElementById('modal-link').href = p.listing_url || '#';
+  document.getElementById('modal-link').style.display = p.listing_url ? 'inline-flex' : 'none';
+  modal.style.display = 'flex';
+}
+
+function showTab(tab, el) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (el) el.classList.add('active');
+  const titles = {overview:'Dashboard',presentations:'Property Presentations',calculators:'Calculators',reports:'Suburb Reports',documents:'Documents',contact:'Contact Madeleine'};
+  document.getElementById('topbar-title').textContent = titles[tab] || tab;
+}
+
+function showCalc(id) {
+  document.querySelectorAll('.calc-panel').forEach(p => p.classList.remove('show'));
+  document.getElementById('calc-' + id).classList.add('show');
+  document.getElementById('calc-' + id).scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function hideCalc(id) {
+  document.getElementById('calc-' + id).classList.remove('show');
+}
+
+function fmt(n) { return '$' + Math.round(n).toLocaleString('en-AU'); }
+
+function calcYield() {
+  const price = parseFloat(document.getElementById('y-price').value);
+  const rent = parseFloat(document.getElementById('y-rent').value);
+  const costs = parseFloat(document.getElementById('y-costs').value) || 0;
+  if (!price || !rent) return;
+  const gross = (rent * 52 / price * 100).toFixed(2);
+  const net = ((rent * 52 - costs) / price * 100).toFixed(2);
+  document.getElementById('yield-result').classList.add('show');
+  document.getElementById('yield-gross').textContent = gross + '%';
+  document.getElementById('yield-net').textContent = 'Net yield: ' + net + '% (after ' + fmt(costs) + ' annual costs)';
+}
+
+function calcCashflow() {
+  const rent = parseFloat(document.getElementById('cf-rent').value);
+  const loan = parseFloat(document.getElementById('cf-loan').value);
+  const rate = parseFloat(document.getElementById('cf-rate').value);
+  const costs = parseFloat(document.getElementById('cf-costs').value) || 0;
+  if (!rent || !loan || !rate) return;
+  const annualIncome = rent * 52;
+  const annualInterest = loan * (rate / 100);
+  const cashflow = annualIncome - annualInterest - costs;
+  document.getElementById('cashflow-result').classList.add('show');
+  document.getElementById('cf-annual').textContent = fmt(Math.abs(cashflow)) + (cashflow < 0 ? ' shortfall' : ' surplus');
+  document.getElementById('cf-weekly').textContent = (cashflow < 0 ? '-' : '+') + fmt(Math.abs(cashflow / 52)) + ' per week · Interest-only basis';
+}
+
+function calcStamp() {
+  const price = parseFloat(document.getElementById('sd-price').value);
+  const state = document.getElementById('sd-state').value;
+  if (!price) return;
+  let duty = 0;
+  if (state === 'VIC') {
+    if (price <= 25000) duty = price * 0.014;
+    else if (price <= 130000) duty = 350 + (price - 25000) * 0.024;
+    else if (price <= 960000) duty = 2870 + (price - 130000) * 0.06;
+    else duty = price * 0.055;
+  } else if (state === 'TAS') {
+    if (price <= 3000) duty = 50;
+    else if (price <= 25000) duty = 50 + (price - 3000) * 0.015;
+    else if (price <= 75000) duty = 380 + (price - 25000) * 0.0225;
+    else if (price <= 200000) duty = 1505 + (price - 75000) * 0.035;
+    else if (price <= 375000) duty = 5880 + (price - 200000) * 0.04;
+    else if (price <= 725000) duty = 12880 + (price - 375000) * 0.0425;
+    else duty = 27755 + (price - 725000) * 0.045;
+  } else if (state === 'NSW') {
+    if (price <= 14000) duty = price * 0.0125;
+    else if (price <= 31000) duty = 175 + (price - 14000) * 0.015;
+    else if (price <= 83000) duty = 430 + (price - 31000) * 0.0175;
+    else if (price <= 313000) duty = 1340 + (price - 83000) * 0.035;
+    else if (price <= 1043000) duty = 9285 + (price - 313000) * 0.045;
+    else duty = 42135 + (price - 1043000) * 0.055;
+  } else if (state === 'QLD') {
+    if (price <= 5000) duty = 0;
+    else if (price <= 75000) duty = (price - 5000) * 0.015;
+    else if (price <= 540000) duty = 1050 + (price - 75000) * 0.035;
+    else if (price <= 1000000) duty = 17325 + (price - 540000) * 0.045;
+    else duty = 38025 + (price - 1000000) * 0.0575;
+  } else {
+    duty = price * 0.04; // rough estimate for SA/WA
+  }
+  document.getElementById('stamp-result').classList.add('show');
+  document.getElementById('sd-amount').textContent = fmt(duty);
+}
+
+function calcGrowth() {
+  const price = parseFloat(document.getElementById('cg-price').value);
+  const rate = parseFloat(document.getElementById('cg-rate').value);
+  const years = parseFloat(document.getElementById('cg-years').value);
+  if (!price || !rate || !years) return;
+  const future = price * Math.pow(1 + rate / 100, years);
+  const gain = future - price;
+  document.getElementById('growth-result').classList.add('show');
+  document.getElementById('cg-value').textContent = fmt(future);
+  document.getElementById('cg-gain').textContent = 'Capital gain: ' + fmt(gain) + ' over ' + years + ' years at ' + rate + '% p.a.';
+}
+
+function toggleFocus(el) {
+  document.querySelectorAll('.focus-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>
